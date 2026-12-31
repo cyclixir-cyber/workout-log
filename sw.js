@@ -1,6 +1,6 @@
 'use strict';
 // Update this revision whenever app assets change.
-const REVISION = 'f68d91305ee3';
+const REVISION = 'edf6bc4b3eeb';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'cbe-workout-pwa:' + SCOPE.href + ':';
 const CACHE_NAME = PREFIX + REVISION;

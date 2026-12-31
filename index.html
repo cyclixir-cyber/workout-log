@@ -33,6 +33,12 @@
 .reps-editor .rep-step:active{background:#3d4a34}
 .set-row select.has-value,.set-row input.has-value{border-color:#536344}
 @media(max-width:350px){.set-grid{grid-template-columns:34px minmax(0,1fr) minmax(0,.95fr) 26px;gap:5px}.set-row .set-no{width:32px}.set-row .remove{width:26px}.reps-editor{grid-template-columns:minmax(0,1fr) 30px}.reps-editor .rep-step{min-width:30px}}
+
+.manage-item{gap:8px}.manage-item .title{min-width:0}.manage-drag{width:34px;min-width:34px;min-height:46px;display:grid;place-items:center;color:var(--muted);font-size:27px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:9px;background:var(--panel2)}
+.manage-item.dragging{position:fixed!important;z-index:50;pointer-events:none;background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:10px;box-shadow:0 12px 35px #0008;opacity:.97}
+.manage-slot{border:1px dashed #74895e;border-radius:12px;background:var(--accentSoft);margin:3px 0}
+.manage-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:126px}.manage-actions .btn{padding:6px 7px;font-size:11px;min-height:34px}
+.deleted-list{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.deleted-list summary{cursor:pointer;color:var(--muted);font-size:12px}.deleted-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;gap:8px}.deleted-item span{overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
@@ -49,7 +55,7 @@
 </section>
 <section class="view" id="view-trends"><div class="title-row"><h2>운동 추세</h2><p>기록한 세트를 기준으로 성장 흐름을 확인해보자.</p></div><div class="seg" id="periodSeg"></div><div style="height:12px"></div><div class="stat-grid" id="trendStats"></div><div class="panel"><div class="row"><h3>최근 8주 운동일</h3><span id="weeklyTotal" class="pill"></span></div><div id="weeklyChart" class="mini-chart"></div></div><div class="panel chart-panel"><h3>운동별 성장</h3><select id="trendExercise" class="select" aria-label="운동 선택"></select><div id="metricSeg" class="seg"></div><div id="metricInfo" style="margin-top:18px"></div><div id="chartWrap"><canvas id="trendCanvas" role="img" aria-label="운동별 기록 추세"></canvas></div><div id="trendDetail"></div></div></section>
 <section class="view" id="view-history"><div class="title-row"><h2>운동 히스토리</h2><p>지난 운동을 찾아보고 기록을 수정할 수 있음.</p></div><input class="history-search" id="historySearch" type="search" placeholder="운동명 또는 날짜 검색" aria-label="운동 기록 검색"><div class="panel" id="historyList"></div></section>
-<section class="view" id="view-manage"><div class="title-row"><h2>운동 관리</h2><p>자주 하는 운동을 등록하고 나만의 목록을 만들자.</p></div><div class="panel"><h3>운동 종목 추가</h3><form id="manageForm"><div class="formcols"><input id="manageName" placeholder="운동명" maxlength="60" required aria-label="운동명"><select id="manageUnit" aria-label="중량 단위"><option value="kg">kg</option><option value="lb">lb</option><option value="none">맨몸</option></select></div><button class="btn primary full" type="submit">+ 새 운동 종목 등록</button></form></div><div class="panel"><div class="row"><h3>등록된 운동</h3><span id="exerciseCount" class="pill"></span></div><div style="margin-top:8px" id="manageList"></div></div><div class="panel"><div class="row"><h3>오프라인 사용</h3><span id="pwaBadge" class="pill">준비 중</span></div><p class="info" id="pwaDetails">최초 접속 시 앱을 기기에 저장하는 중입니다.</p><p class="info">아이폰 Safari의 공유 메뉴에서 '홈 화면에 추가'를 선택하면 앱처럼 실행할 수 있음. 설치 후 인터넷을 끄고 다시 열어 확인해줘.</p></div><div class="panel"><h3>기록 백업</h3><p class="info">기록은 현재 브라우저에 저장됨. 기기 변경 또는 브라우저 데이터 삭제 전 JSON 파일로 백업해두는 것을 권장함.</p><div class="backup-grid"><button class="btn" onclick="exportData()">백업 내보내기</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 가져오기</button></div><input id="importFile" type="file" accept=".json,application/json" hidden><button class="btn ghost full" style="margin-top:9px" onclick="exportCsv()">CSV 내보내기</button></div></section>
+<section class="view" id="view-manage"><div class="title-row"><h2>운동 관리</h2><p>자주 하는 운동을 등록하고 나만의 목록을 만들자.</p></div><div class="panel"><h3>운동 종목 추가</h3><form id="manageForm"><div class="formcols"><input id="manageName" placeholder="운동명" maxlength="60" required aria-label="운동명"><select id="manageUnit" aria-label="중량 단위"><option value="kg">kg</option><option value="lb">lb</option><option value="none">맨몸</option></select></div><button class="btn primary full" type="submit">+ 새 운동 종목 등록</button></form></div><div class="panel"><div class="row"><h3>등록된 운동</h3><span id="exerciseCount" class="pill"></span></div><p class="inline-help">왼쪽 ⠿를 잡고 위아래로 끌면 순서가 바뀜. 운동 선택 목록에도 적용됨.</p><div style="margin-top:8px" id="manageList"></div><div id="deletedExercises"></div></div><div class="panel"><div class="row"><h3>오프라인 사용</h3><span id="pwaBadge" class="pill">준비 중</span></div><p class="info" id="pwaDetails">최초 접속 시 앱을 기기에 저장하는 중입니다.</p><p class="info">아이폰 Safari의 공유 메뉴에서 '홈 화면에 추가'를 선택하면 앱처럼 실행할 수 있음. 설치 후 인터넷을 끄고 다시 열어 확인해줘.</p></div><div class="panel"><h3>기록 백업</h3><p class="info">기록은 현재 브라우저에 저장됨. 기기 변경 또는 브라우저 데이터 삭제 전 JSON 파일로 백업해두는 것을 권장함.</p><div class="backup-grid"><button class="btn" onclick="exportData()">백업 내보내기</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 가져오기</button></div><input id="importFile" type="file" accept=".json,application/json" hidden><button class="btn ghost full" style="margin-top:9px" onclick="exportCsv()">CSV 내보내기</button></div></section>
 </main>
 </div>
 <nav class="footer-nav" aria-label="메인 메뉴"><div class="tabs"><button class="tab active" data-tab="log" onclick="switchTab('log')"><span class="nav-icon">▦</span> 기록</button><button class="tab" data-tab="trends" onclick="switchTab('trends')"><span class="nav-icon">↗</span> 추세</button><button class="tab" data-tab="history" onclick="switchTab('history')"><span class="nav-icon">≡</span> 히스토리</button><button class="tab" data-tab="manage" onclick="switchTab('manage')"><span class="nav-icon">⚙</span> 운동 관리</button></div></nav>
@@ -175,18 +181,98 @@ function removeSet(i,j){let entry=logFor().exercises[i];if(setDone(entry.sets[j]
 function removeExercise(i){let entry=logFor().exercises[i];if(entry.sets.some(s=>s.weight!==''||s.reps!=='')&&!confirm(exInfo(entry.id).name+' 기록을 삭제할까?'))return;logFor().exercises.splice(i,1);save();renderLog()}
 function copyPrevious(){let k=loggedKeys().filter(k=>k<selected).at(-1);if(!k)return;let day=logFor();let source=state.logs[k].exercises.filter(e=>e.sets.some(setDone)&&!day.exercises.some(a=>a.id===e.id));if(!source.length){toast('이전 운동 종목이 이미 추가되어 있음');return}for(let e of source)day.exercises.push({id:e.id,sets:e.sets.filter(setDone).map(s=>({weight:s.weight,reps:'12',done:false}))});save();renderLog();toast('이전 종목·중량·세트 수를 복사했음. 기본 12회이며 완료 표시 후 집계됨.')}
 $('dayNote').addEventListener('input',e=>{logFor().note=e.target.value;save()});
-function openPicker(){let added=logFor(selected,false)?.exercises||[];let list=$('pickList');list.innerHTML=state.exercises.filter(e=>!e.hidden).map(e=>'<button class="pick-item" '+(added.some(x=>x.id===e.id)?'disabled':'')+' data-id="'+esc(e.id)+'"><div><strong>'+esc(e.name)+'</strong><div class="small muted">'+(e.unit==='none'?'맨몸':e.unit)+'</div></div><span class="accent">'+(added.some(x=>x.id===e.id)?'추가됨':'+')+'</span></button>').join('')||'<p class="muted">아래에서 새 운동을 등록해줘.</p>';list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>addExercise(b.dataset.id)));$('picker').showModal()}
+function openPicker(){let added=logFor(selected,false)?.exercises||[];let list=$('pickList');list.innerHTML=state.exercises.filter(e=>!e.hidden&&!e.deleted).map(e=>'<button class="pick-item" '+(added.some(x=>x.id===e.id)?'disabled':'')+' data-id="'+esc(e.id)+'"><div><strong>'+esc(e.name)+'</strong><div class="small muted">'+(e.unit==='none'?'맨몸':e.unit)+'</div></div><span class="accent">'+(added.some(x=>x.id===e.id)?'추가됨':'+')+'</span></button>').join('')||'<p class="muted">아래에서 새 운동을 등록해줘.</p>';list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>addExercise(b.dataset.id)));$('picker').showModal()}
 function closePicker(){$('picker').close()}
 function addExercise(id){let day=logFor();if(day.exercises.some(e=>e.id===id))return;day.exercises.push({id,sets:[0,1,2].map(index=>initialSet(id,index))});save();if($('picker').open)closePicker();renderLog()}
-function register(name,unit){name=name.trim();if(!name)return null;let old=state.exercises.find(e=>e.name.toLowerCase()===name.toLowerCase());if(old){if(old.hidden){old.hidden=false;save();return old.id}toast('이미 등록된 운동명임');return null}let id=uid();state.exercises.push({id,name,unit});save();return id}
+function register(name,unit){name=name.trim();if(!name)return null;let old=state.exercises.find(e=>e.name.toLowerCase()===name.toLowerCase());if(old){if(old.hidden||old.deleted){old.hidden=false;old.deleted=false;save();return old.id}toast('이미 등록된 운동명임');return null}let id=uid();state.exercises.push({id,name,unit});save();return id}
 $('pickerForm').addEventListener('submit',e=>{e.preventDefault();let id=register($('pickName').value,$('pickUnit').value);if(id){$('pickName').value='';addExercise(id)}});
 $('manageForm').addEventListener('submit',e=>{e.preventDefault();let id=register($('manageName').value,$('manageUnit').value);if(id){$('manageName').value='';renderManage();toast('운동 종목을 등록했음')}});
-function renderManage(){let active=state.exercises.filter(e=>!e.hidden).length;$('exerciseCount').textContent=active+'개';$('manageList').innerHTML=state.exercises.map(e=>'<div class="manage-item"><div class="title"><strong>'+esc(e.name)+'</strong><div class="small muted">'+(e.unit==='none'?'맨몸':e.unit)+(e.hidden?' · 숨김':'')+'</div></div><button class="btn tiny ghost" data-action="rename" data-id="'+esc(e.id)+'">이름 수정</button><button class="btn tiny ghost" data-action="hide" data-id="'+esc(e.id)+'">'+(e.hidden?'복원':'숨기기')+'</button></div>').join('');$('manageList').querySelectorAll('button').forEach(b=>b.onclick=()=>{let e=exInfo(b.dataset.id);if(b.dataset.action==='rename'){let name=prompt('새 운동명',e.name);if(name===null)return;name=name.trim().slice(0,60);if(!name)return;if(state.exercises.some(x=>x.id!==e.id&&x.name.toLowerCase()===name.toLowerCase())){toast('이미 사용 중인 운동명임');return}e.name=name}else{e.hidden=!e.hidden}save();renderManage()})}
+function deleteRegisteredExercise(id){
+  const ex=state.exercises.find(e=>e.id===id&&!e.deleted);
+  if(!ex||!confirm(ex.name+'를 운동 목록에서 삭제할까? 과거 운동기록은 유지됨.'))return;
+  ex.deleted=true;save();renderManage();toast('운동 목록에서 삭제했음. 과거 기록은 유지됨.');
+}
+function restoreRegisteredExercise(id){
+  const ex=state.exercises.find(e=>e.id===id&&e.deleted);
+  if(!ex)return;ex.deleted=false;ex.hidden=false;save();renderManage();toast('운동을 복원했음.');
+}
+function saveExerciseOrder(ids){
+  const visible=state.exercises.filter(e=>!e.deleted);
+  if(ids.length!==visible.length||new Set(ids).size!==ids.length||ids.some(id=>!visible.some(e=>e.id===id)))return false;
+  const byId=new Map(state.exercises.map(e=>[e.id,e]));
+  state.exercises=[...ids.map(id=>byId.get(id)),...state.exercises.filter(e=>e.deleted)];save();return true;
+}
+function moveRegisteredExercise(id,step){
+  const ids=state.exercises.filter(e=>!e.deleted).map(e=>e.id),index=ids.indexOf(id),to=index+step;
+  if(index<0||to<0||to>=ids.length)return;
+  [ids[index],ids[to]]=[ids[to],ids[index]];
+  if(saveExerciseOrder(ids)){renderManage();$('manageList').querySelector('[data-drag-id="'+CSS.escape(id)+'"]')?.focus();toast('정렬 순서를 저장했음.');}
+}
+function beginExerciseDrag(event){
+  if(!event.isPrimary||(event.pointerType==='mouse'&&event.button!==0))return;
+  event.preventDefault();
+  const handle=event.currentTarget,row=handle.closest('.manage-item'),list=$('manageList'),rect=row.getBoundingClientRect();
+  const slot=document.createElement('div');slot.className='manage-slot';slot.style.height=rect.height+'px';slot.setAttribute('aria-hidden','true');
+  list.insertBefore(slot,row);row.classList.add('dragging');
+  row.style.left=rect.left+'px';row.style.top=rect.top+'px';row.style.width=rect.width+'px';
+  handle.setPointerCapture(event.pointerId);
+  const offset=event.clientY-rect.top,pointerId=event.pointerId,startY=event.clientY;
+  let y=event.clientY,frame=0,finished=false;
+  function place(){
+    row.style.top=(y-offset)+'px';
+    const others=[...list.querySelectorAll('.manage-item')].filter(e=>e!==row);
+    const next=others.find(e=>{const r=e.getBoundingClientRect();return y<r.top+r.height/2});
+    if(next)list.insertBefore(slot,next);else list.appendChild(slot);
+  }
+  function scrollFrame(){
+    if(finished)return;
+    const top=90,bottom=window.innerHeight-112;
+    const delta=y<top?-Math.min(12,(top-y)/4):y>bottom?Math.min(12,(y-bottom)/4):0;
+    if(delta){window.scrollBy(0,delta);place();}
+    frame=requestAnimationFrame(scrollFrame);
+  }
+  function move(e){if(e.pointerId!==pointerId)return;e.preventDefault();y=e.clientY;place();}
+  function finish(e,cancel=false){
+    if(e&&e.pointerId!==undefined&&e.pointerId!==pointerId)return;
+    if(finished)return;finished=true;cancelAnimationFrame(frame);
+    window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',abort);window.removeEventListener('keydown',key);
+    if(handle.hasPointerCapture(pointerId))handle.releasePointerCapture(pointerId);
+    row.classList.remove('dragging');row.removeAttribute('style');
+    if(cancel||Math.abs(y-startY)<5){slot.remove();renderManage();return;}
+    slot.replaceWith(row);
+    const ids=[...list.querySelectorAll('.manage-item')].map(e=>e.dataset.exerciseId);
+    if(saveExerciseOrder(ids))toast('정렬 순서를 저장했음.');
+    renderManage();
+  }
+  function up(e){finish(e)}function abort(e){finish(e,true)}function key(e){if(e.key==='Escape')finish(null,true)}
+  window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',abort);window.addEventListener('keydown',key);
+  frame=requestAnimationFrame(scrollFrame);
+}
+function renderManage(){
+  const items=state.exercises.filter(e=>!e.deleted),deleted=state.exercises.filter(e=>e.deleted);
+  $('exerciseCount').textContent=items.filter(e=>!e.hidden).length+'개';
+  $('manageList').innerHTML=items.map(e=>'<div class="manage-item" data-exercise-id="'+esc(e.id)+'"><button type="button" class="manage-drag" data-drag-id="'+esc(e.id)+'" aria-label="'+esc(e.name)+' 순서 이동. 위아래로 끌거나 방향키를 사용하세요.">⠿</button><div class="title"><strong>'+esc(e.name)+'</strong><div class="small muted">'+(e.unit==='none'?'맨몸':e.unit)+(e.hidden?' · 숨김':'')+'</div></div><div class="manage-actions"><button class="btn tiny ghost" data-action="rename" data-id="'+esc(e.id)+'">이름 수정</button><button class="btn tiny ghost" data-action="hide" data-id="'+esc(e.id)+'">'+(e.hidden?'복원':'숨기기')+'</button><button class="btn tiny ghost danger" data-action="delete" data-id="'+esc(e.id)+'">삭제</button></div></div>').join('')||'<p class="empty">등록된 운동이 없음. 위에서 운동을 추가해줘.</p>';
+  $('deletedExercises').innerHTML=deleted.length?'<details class="deleted-list"><summary>삭제한 운동 '+deleted.length+'개 · 복원</summary>'+deleted.map(e=>'<div class="deleted-item"><span>'+esc(e.name)+'</span><button class="btn tiny ghost" data-restore-id="'+esc(e.id)+'">복원</button></div>').join('')+'</details>':'';
+  $('deletedExercises').querySelectorAll('[data-restore-id]').forEach(b=>b.onclick=()=>restoreRegisteredExercise(b.dataset.restoreId));
+  $('manageList').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
+    const e=exInfo(b.dataset.id);
+    if(b.dataset.action==='delete'){deleteRegisteredExercise(e.id);return;}
+    if(b.dataset.action==='rename'){
+      let name=prompt('새 운동명',e.name);if(name===null)return;name=name.trim().slice(0,60);if(!name)return;
+      if(state.exercises.some(x=>x.id!==e.id&&x.name.toLowerCase()===name.toLowerCase())){toast('이미 사용 중인 운동명임');return;}e.name=name;
+    }else e.hidden=!e.hidden;
+    save();renderManage();
+  });
+  $('manageList').querySelectorAll('[data-drag-id]').forEach(handle=>{
+    handle.addEventListener('pointerdown',beginExerciseDrag);
+    handle.addEventListener('keydown',event=>{if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();moveRegisteredExercise(handle.dataset.dragId,event.key==='ArrowUp'?-1:1);}});
+  });
+}
 function switchTab(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+t));document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b.dataset.tab===t);b.setAttribute('aria-current',b.dataset.tab===t?'page':'false')});if(t==='log')renderLog();if(t==='trends')renderTrends();if(t==='history')renderHistory();if(t==='manage')renderManage();window.scrollTo({top:0,behavior:'instant'})}
 function renderHistory(){let q=$('historySearch').value.trim().toLowerCase(),keys=Object.keys(state.logs).filter(k=>{let log=state.logs[k];return (log.exercises.length||log.note)&&[k,prettyDate(k),log.note,...log.exercises.map(e=>exInfo(e.id).name)].join(' ').toLowerCase().includes(q)}).sort().reverse();$('historyList').innerHTML=keys.length?keys.map(k=>{let d=fromKey(k),log=state.logs[k],names=log.exercises.map(e=>exInfo(e.id).name).join(' · ')||'메모';return '<button class="history-item" onclick="selectDate(\''+k+'\')"><div class="date-box"><span>'+d.getFullYear()+'.'+(d.getMonth()+1)+'월</span>'+d.getDate()+'</div><div class="history-summary"><strong>'+esc(prettyDate(k))+' · '+completed(log)+'세트</strong><p>'+esc(names)+'</p>'+(log.note?'<p>'+esc(log.note)+'</p>':'')+'</div><span class="arrow">›</span></button>'}).join(''):'<div class="empty"><strong>검색 결과 없음</strong>운동 기록이 쌓이면 여기에 표시됨.</div>'}
 $('historySearch').addEventListener('input',renderHistory);
 function rangeKeys(){let keys=loggedKeys();if(period==='all')return keys;let min=dateKey(shiftDay(new Date(),-(Number(period)-1)));return keys.filter(k=>k>=min&&k<=dateKey())}
-function renderTrends(){let keys=rangeKeys(),sum=keys.reduce((a,k)=>{let c=counts(state.logs[k]);a.sets+=c.sets;a.kg+=c.kg;return a},{sets:0,kg:0});$('periodSeg').innerHTML=[['14','2주'],['30','1개월'],['90','3개월'],['all','전체']].map(([v,l])=>'<button class="'+(period===v?'active':'')+'" onclick="setPeriod(\''+v+'\')">'+l+'</button>').join('');$('trendStats').innerHTML=stat('운동일',keys.length,'일')+stat('완료 세트',sum.sets,'세트')+stat('총 볼륨 (kg)',fmt(sum.kg),'kg');renderWeekly();if(!state.exercises.some(e=>e.id===trendId))trendId=state.exercises[0]?.id||'';$('trendExercise').innerHTML=state.exercises.map(e=>'<option value="'+esc(e.id)+'" '+(e.id===trendId?'selected':'')+'>'+esc(e.name)+(e.hidden?' (숨김)':'')+'</option>').join('');renderMetric()}
+function renderTrends(){let keys=rangeKeys(),sum=keys.reduce((a,k)=>{let c=counts(state.logs[k]);a.sets+=c.sets;a.kg+=c.kg;return a},{sets:0,kg:0});$('periodSeg').innerHTML=[['14','2주'],['30','1개월'],['90','3개월'],['all','전체']].map(([v,l])=>'<button class="'+(period===v?'active':'')+'" onclick="setPeriod(\''+v+'\')">'+l+'</button>').join('');$('trendStats').innerHTML=stat('운동일',keys.length,'일')+stat('완료 세트',sum.sets,'세트')+stat('총 볼륨 (kg)',fmt(sum.kg),'kg');renderWeekly();if(!state.exercises.some(e=>e.id===trendId))trendId=state.exercises[0]?.id||'';$('trendExercise').innerHTML=state.exercises.map(e=>'<option value="'+esc(e.id)+'" '+(e.id===trendId?'selected':'')+'>'+esc(e.name)+(e.deleted?' (삭제됨)':e.hidden?' (숨김)':'')+'</option>').join('');renderMetric()}
 function setPeriod(p){period=p;renderTrends()}
 function renderWeekly(){let today=new Date(),mon=shiftDay(today,-((today.getDay()+6)%7)),keys=loggedKeys(),count=[];for(let i=7;i>=0;i--){let start=shiftDay(mon,-7*i),end=shiftDay(start,6);let n=keys.filter(k=>k>=dateKey(start)&&k<=dateKey(end)&&k<=dateKey(today)).length;count.push({n,label:(start.getMonth()+1)+'/'+start.getDate()})}$('weeklyChart').innerHTML=count.map(c=>'<div class="mini-col"><div class="mini-bar"><i title="'+c.n+'일" style="height:'+Math.max(2,c.n/7*59)+'px;opacity:'+(c.n?'.9':'.15')+'"></i></div><span>'+c.label+'</span></div>').join('');$('weeklyTotal').textContent=count.reduce((a,c)=>a+c.n,0)+'일'}
 $('trendExercise').addEventListener('change',e=>{trendId=e.target.value;metric=exInfo(trendId).unit==='none'?'reps':'max';renderMetric()});
@@ -197,7 +283,7 @@ window.addEventListener('resize',()=>{if(tab==='trends')renderMetric()});
 function download(name,text,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportData(){download('운동기록_백업_'+dateKey()+'.json',JSON.stringify(state,null,2),'application/json');toast('백업 파일 생성')}
 function exportCsv(){let csv=[['날짜','운동명','세트','중량','단위','횟수','메모']];for(let key of Object.keys(state.logs).sort()){let day=state.logs[key];for(let e of day.exercises){let info=exInfo(e.id);e.sets.forEach((s,i)=>{if(setDone(s))csv.push([key,info.name,i+1,s.weight,info.unit,s.reps,day.note])})}if(!completed(day)&&day.note)csv.push([key,'','','','','',day.note])}let cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('운동기록_'+dateKey()+'.csv','\uFEFF'+csv.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
-function validate(data){if(!data||data.version!==1||!Array.isArray(data.exercises)||!data.logs||typeof data.logs!=='object'||Array.isArray(data.logs))throw Error('invalid');let used=new Set(),exercises=data.exercises.map(e=>{if(!e||typeof e.id!=='string'||!e.id||used.has(e.id)||typeof e.name!=='string'||!e.name.trim()||!['kg','lb','none'].includes(e.unit))throw Error('exercise');used.add(e.id);return {id:e.id,name:e.name.slice(0,60),unit:e.unit,hidden:!!e.hidden}}),logs={};for(let [k,l] of Object.entries(data.logs)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||dateKey(fromKey(k))!==k||!l||!Array.isArray(l.exercises)||typeof l.note!=='string')throw Error('log');let ids=new Set();logs[k]={note:l.note,exercises:l.exercises.map(e=>{if(!e||!used.has(e.id)||ids.has(e.id)||!Array.isArray(e.sets))throw Error('entry');ids.add(e.id);return {id:e.id,sets:e.sets.map(s=>{if(!s)throw Error('set');let w=String(s.weight??''),r=String(s.reps??'');if(w!==''&&(!Number.isFinite(Number(w))||Number(w)<0))throw Error('weight');if(r!==''&&(!Number.isInteger(Number(r))||Number(r)<0))throw Error('reps');if(s.done!==undefined&&typeof s.done!=='boolean')throw Error('completion');return {weight:w,reps:r,...(s.done!==undefined?{done:s.done}:{})}})}})}}return {version:1,exercises,logs}}
+function validate(data){if(!data||data.version!==1||!Array.isArray(data.exercises)||!data.logs||typeof data.logs!=='object'||Array.isArray(data.logs))throw Error('invalid');let used=new Set(),exercises=data.exercises.map(e=>{if(!e||typeof e.id!=='string'||!e.id||used.has(e.id)||typeof e.name!=='string'||!e.name.trim()||!['kg','lb','none'].includes(e.unit))throw Error('exercise');used.add(e.id);return {id:e.id,name:e.name.slice(0,60),unit:e.unit,hidden:!!e.hidden,deleted:!!e.deleted}}),logs={};for(let [k,l] of Object.entries(data.logs)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||dateKey(fromKey(k))!==k||!l||!Array.isArray(l.exercises)||typeof l.note!=='string')throw Error('log');let ids=new Set();logs[k]={note:l.note,exercises:l.exercises.map(e=>{if(!e||!used.has(e.id)||ids.has(e.id)||!Array.isArray(e.sets))throw Error('entry');ids.add(e.id);return {id:e.id,sets:e.sets.map(s=>{if(!s)throw Error('set');let w=String(s.weight??''),r=String(s.reps??'');if(w!==''&&(!Number.isFinite(Number(w))||Number(w)<0))throw Error('weight');if(r!==''&&(!Number.isInteger(Number(r))||Number(r)<0))throw Error('reps');if(s.done!==undefined&&typeof s.done!=='boolean')throw Error('completion');return {weight:w,reps:r,...(s.done!==undefined?{done:s.done}:{})}})}})}}return {version:1,exercises,logs}}
 $('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let imported=validate(JSON.parse(await f.text()));if(!confirm('현재 기록을 백업 파일 내용으로 교체할까? 기존 기록이 덮어써짐.'))return;state=imported;save();renderManage();toast('백업을 불러왔음')}catch(err){toast('올바른 운동기록 백업 파일이 아님')}finally{e.target.value=''}});
 renderLog();
 try{const testKey=KEY+'_storage_check';localStorage.setItem(testKey,'1');localStorage.removeItem(testKey)}catch(e){$('saveStatus').classList.add('error');$('saveStatus').querySelector('span').textContent='저장 불가'}
